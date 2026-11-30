@@ -1,0 +1,13 @@
+[Unit]
+Description=VoCoType Native Core Backend
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/vocotype-fcitx5-backend
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

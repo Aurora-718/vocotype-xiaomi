@@ -1,0 +1,14 @@
+[Unit]
+Description=Xiaomi Remote and Mouse Battery Indicator
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/xiaomi-vocotype/devices.env
+ExecStart=%h/.local/bin/xiaomi-battery-indicator
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

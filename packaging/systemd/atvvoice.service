@@ -1,0 +1,15 @@
+[Unit]
+Description=ATVVoice Xiaomi Remote Microphone
+After=bluetooth.target graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/xiaomi-vocotype/devices.env
+ExecStartPre=/bin/sh -c '/usr/bin/pactl list short sinks | /usr/bin/grep -Eq "^[0-9]+[[:space:]]+xiaomi_vocotype[[:space:]]" || /usr/bin/pactl load-module module-null-sink sink_name=xiaomi_vocotype sink_properties=device.description=Xiaomi_VoCoType'
+ExecStart=%h/.local/bin/atvvoice -d ${XIAOMI_REMOTE_ADDRESS} --name xiaomi --description 小米蓝牙遥控器-2-Pro
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

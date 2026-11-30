@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+case "${1:-}" in
+  start)
+    if ! pactl list short sources | awk '$2 == "xiaomi_system_microphone" { found = 1 } END { exit !found }'; then
+      pactl load-module module-virtual-source source_name=xiaomi_system_microphone master=xiaomi_vocotype.monitor source_properties=device.description='小米遥控器麦克风' >/dev/null
+    fi
+    ;;
+  stop)
+    for id in $(pactl list short modules | awk '$2 == "module-virtual-source" && $3 == "source_name=xiaomi_system_microphone" { print $1 }'); do
+      pactl unload-module "$id"
+    done
+    ;;
+  *)
+    echo "Usage: xiaomi-system-microphone start|stop" >&2
+    exit 2
+    ;;
+esac

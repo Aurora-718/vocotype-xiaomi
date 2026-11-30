@@ -1,0 +1,10 @@
+[Unit]
+Description=Xiaomi Remote System Microphone (Experimental)
+After=atvvoice.service sound.target
+Requires=atvvoice.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/xiaomi-system-microphone start
+ExecStop=%h/.local/bin/xiaomi-system-microphone stop
+RemainAfterExit=yes
