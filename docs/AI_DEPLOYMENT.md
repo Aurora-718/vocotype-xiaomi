@@ -26,7 +26,7 @@ pactl info
 - 目标为 Ubuntu 24.04 或 26.04；当前开发机只实测过 22.04。
 - VoCoType 官方包和模型已安装；缺模型时先使用官方设置中心处理。
 - 遥控器和鼠标已配对。需要重新配对时，让用户同时长按“主页 + 菜单”，不要静默删除旧配对。
-- IBus + X11。Wayland 的 XTest/F9 注入不在已验证范围内。
+- IBus 或 Fcitx 5 + X11。Wayland 的 XTest/F9 注入不在已验证范围内；Fcitx 5 目前只完成配置适配，尚未完成运行时验证。
 
 ## 3. 构建与安装
 
@@ -47,6 +47,16 @@ scripts/install.sh --install-deps
 ```bash
 scripts/install.sh --build-only
 ```
+
+指定输入框架：
+
+```bash
+scripts/install.sh --framework ibus
+scripts/install.sh --framework fcitx5
+scripts/install.sh --framework auto
+```
+
+IBus 会安装 GNOME IBus 的麦克风 drop-in 并选择 `vocotype` 引擎；Fcitx 5 会安装 `app-org.fcitx.Fcitx5@autostart.service` 的 drop-in，可保留现有 Rime。若系统没有该 Fcitx 5 自启动单元，安装器只提供当前会话重载，持久化方式需要单独验收。VoCoType 本体安装和故障处理见 `docs/VOCOTYPE_SETUP.md`。
 
 设备识别不正确时，明确指定地址，不要把示例地址原样执行：
 

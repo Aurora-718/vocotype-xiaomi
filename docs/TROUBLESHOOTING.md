@@ -48,7 +48,11 @@
 
 ### VoCoType core socket 缺失
 
-部分 VoCoType 版本在 core 尚未完成模型加载时，约 2.5 秒即被 engine 终止。`vocotype-fcitx5-backend.service` 让 core 独立常驻，IBus 可复用同一 socket。不要再为 native core 重复部署 Rime；Rime 部署与 native socket 是不同问题。
+部分 VoCoType 版本在 core 尚未完成模型加载时，约 2.5 秒即被 engine 终止。`vocotype-fcitx5-backend.service` 让 core 独立常驻，IBus 和 Fcitx 5 可复用同一 socket。不要再为 native core 重复部署 Rime；Rime 部署与 native socket 是不同问题。完整现象、证据和修复过程见 `docs/VOCOTYPE_SETUP.md`。
+
+### Fcitx 5 安装后没有使用遥控器麦克风
+
+确认安装的是官方 Fcitx 5 或 Universal flavor，并检查 `PULSE_SOURCE` 是否写入 `app-org.fcitx.Fcitx5@autostart.service.d/vocotype-xiaomi.conf`。IBus 的 drop-in 不会被 Fcitx 5 读取。Fcitx 5 可保留现有 Rime，不需要执行 `ibus engine vocotype`。若主机没有该 systemd 自启动单元，需要额外配置持久化环境；目前 Fcitx 5 运行时仍待实机验收。
 
 ### GNOME 有 monitor，但设置里没有输入设备
 

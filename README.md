@@ -9,14 +9,15 @@
 
 ## 验证范围
 
-- 已在 Ubuntu 22.04 的真实硬件上验证 ATVV v1.0、16 kHz ADPCM、VoCoType 上屏和电量读取。
+- 已在 Ubuntu 22.04 + IBus 的真实硬件上验证 ATVV v1.0、16 kHz ADPCM、VoCoType 上屏和电量读取。
+- 已适配 Fcitx 5 的安装和服务配置，**尚未完成 Fcitx 5 运行时验证**。
 - 部署脚本目标为 Ubuntu 24.04 和 26.04，**这两个版本尚未实机验证**，请在部署后按文档验收，不要把兼容设计视为已验证结果。
 
 ## 前置条件
 
 1. 先安装官方 [VoCoType-linux](https://github.com/LeonardNJU/VocoType-linux)，确认模型和 native core 可用。
 2. 配对“小米蓝牙语音遥控器”和 `Mi Mouse3C`。
-3. 当前为 IBus + X11 会话；F9 桥接使用 XTest，Wayland 未验证。
+3. 支持 IBus + X11，并已加入 Fcitx 5 + X11 适配；F9 桥接使用 XTest，Wayland 和 Fcitx 5 运行时均未验证。
 4. 系统具有 PulseAudio 兼容接口（PulseAudio 或 PipeWire-Pulse）。
 
 ## 安装
@@ -27,7 +28,9 @@ cd vocotype-xiaomi
 scripts/install.sh --install-deps
 ```
 
-如果依赖已经安装，直接运行 `scripts/install.sh`。安装脚本会构建 Rust/C 程序、自动发现设备及电量 GATT 路径，并安装用户级服务。可指定设备：
+如果依赖已经安装，直接运行 `scripts/install.sh`。安装脚本会构建 Rust/C 程序、自动发现设备及电量 GATT 路径，并安装用户级服务。输入框架可用 `--framework ibus`、`--framework fcitx5` 或 `--framework auto` 指定；Fcitx 5 下可保留现有 Rime 输入法。
+
+可指定设备：
 
 ```bash
 scripts/install.sh --remote AA:BB:CC:DD:EE:FF --mouse 11:22:33:44:55:66
@@ -49,6 +52,7 @@ systemctl --user status atvvoice vocotype-xiaomi-bridge xiaomi-battery-indicator
 
 详细部署和排错见：
 
+- `docs/VOCOTYPE_SETUP.md`：VoCoType 本体安装、IBus/Fcitx 5 选择及 native core 故障修复实录；
 - `docs/AI_DEPLOYMENT.md`：供 AI 或自动化部署使用的完整操作合同；
 - `docs/TROUBLESHOOTING.md`：Ubuntu 版本差异及实际踩坑记录；
 - `NOTICE.md`、`THIRD_PARTY_NOTICES.md`：修改说明与开源许可证。

@@ -5,6 +5,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 INSTALL_DEPS=false
 BUILD_ONLY=false
 ENABLE=true
+FRAMEWORK=auto
 REMOTE=""
 MOUSE=""
 
@@ -13,10 +14,11 @@ while [[ $# -gt 0 ]]; do
     --install-deps) INSTALL_DEPS=true; shift ;;
     --build-only) BUILD_ONLY=true; shift ;;
     --no-enable) ENABLE=false; shift ;;
+    --framework) FRAMEWORK=${2:?missing framework}; shift 2 ;;
     --remote) REMOTE=${2:?missing remote address}; shift 2 ;;
     --mouse) MOUSE=${2:?missing mouse address}; shift 2 ;;
     -h|--help)
-      echo "Usage: scripts/install.sh [--install-deps] [--build-only] [--no-enable] [--remote MAC] [--mouse MAC]"
+      echo "Usage: scripts/install.sh [--install-deps] [--build-only] [--no-enable] [--framework ibus|fcitx5|auto] [--remote MAC] [--mouse MAC]"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -74,6 +76,26 @@ install -Dm755 "$ROOT/.build/xiaomi-battery-indicator" "$HOME/.local/bin/xiaomi-
 install -Dm755 "$ROOT/scripts/xiaomi-system-microphone" "$HOME/.local/bin/xiaomi-system-microphone"
 install -Dm755 "$ROOT/packaging/vocotype-fcitx5-backend" "$HOME/.local/bin/vocotype-fcitx5-backend"
 
+if [[ "$FRAMEWORK" == auto ]]; then
+  if pgrep -x fcitx5 >/dev/null 2>&1; then
+    FRAMEWORK=fcitx5
+  elif command -v ibus >/dev/null 2>&1 && ibus engine >/dev/null 2>&1; then
+    FRAMEWORK=ibus
+  elif command -v fcitx5 >/dev/null 2>&1; then
+    FRAMEWORK=fcitx5
+  else
+    FRAMEWORK=ibus
+  fi
+fi
+if [[ "$FRAMEWORK" != ibus && "$FRAMEWORK" != fcitx5 ]]; then
+  echo "--framework 仅支持 ibus、fcitx5 或 auto" >&2
+  exit 2
+fi
+if [[ "$FRAMEWORK" == fcitx5 && ! -e /usr/lib/fcitx5/vocotype.so && ! -e /usr/lib/x86_64-linux-gnu/fcitx5/vocotype.so && ! -e "$HOME/.local/lib/fcitx5/vocotype.so" ]]; then
+  echo "未找到 VoCoType Fcitx 5 模块。请安装官方 Fcitx 5 或 Universal 版本。" >&2
+  exit 1
+fi
+
 configure_args=()
 [[ -n "$REMOTE" ]] && configure_args+=(--remote "$REMOTE")
 [[ -n "$MOUSE" ]] && configure_args+=(--mouse "$MOUSE")
@@ -82,16 +104,33 @@ python3 "$ROOT/scripts/configure.py" "${configure_args[@]}"
 for unit in atvvoice.service vocotype-xiaomi-bridge.service vocotype-fcitx5-backend.service xiaomi-battery-indicator.service xiaomi-system-microphone.service; do
   install -Dm644 "$ROOT/packaging/systemd/$unit" "$HOME/.config/systemd/user/$unit"
 done
-install -Dm644 "$ROOT/packaging/systemd/vocotype-xiaomi.conf" \
-  "$HOME/.config/systemd/user/org.freedesktop.IBus.session.GNOME.service.d/vocotype-xiaomi.conf"
+if [[ "$FRAMEWORK" == ibus ]]; then
+  install -Dm644 "$ROOT/packaging/systemd/vocotype-xiaomi.conf" \
+    "$HOME/.config/systemd/user/org.freedesktop.IBus.session.GNOME.service.d/vocotype-xiaomi.conf"
+else
+  install -Dm644 "$ROOT/packaging/systemd/vocotype-xiaomi.conf" \
+    "$HOME/.config/systemd/user/app-org.fcitx.Fcitx5@autostart.service.d/vocotype-xiaomi.conf"
+fi
 
 systemctl --user daemon-reload
 if [[ "$ENABLE" == true ]]; then
   systemctl --user enable --now vocotype-fcitx5-backend.service atvvoice.service \
     vocotype-xiaomi-bridge.service xiaomi-battery-indicator.service
-  systemctl --user restart org.freedesktop.IBus.session.GNOME.service
-  sleep 2
-  ibus engine vocotype >/dev/null 2>&1 || true
+  if [[ "$FRAMEWORK" == ibus ]]; then
+    systemctl --user restart org.freedesktop.IBus.session.GNOME.service
+    sleep 2
+    ibus engine vocotype >/dev/null 2>&1 || true
+  else
+    if command -v vocotype-settings >/dev/null 2>&1; then
+      vocotype-settings --enable-fcitx-addon vocotype >/dev/null 2>&1 || true
+    fi
+    if systemctl --user cat app-org.fcitx.Fcitx5@autostart.service >/dev/null 2>&1; then
+      systemctl --user restart app-org.fcitx.Fcitx5@autostart.service
+    else
+      echo "未找到 Fcitx 5 systemd 自启动单元，直接重启 fcitx5。" >&2
+      PULSE_SOURCE=xiaomi_vocotype.monitor fcitx5 -r -d >/dev/null 2>&1 || true
+    fi
+  fi
 fi
 
-echo "安装完成。运行 scripts/doctor.sh 检查状态。"
+echo "安装完成（输入框架：$FRAMEWORK）。运行 scripts/doctor.sh 检查状态。"

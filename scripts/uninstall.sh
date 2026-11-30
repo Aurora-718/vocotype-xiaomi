@@ -10,7 +10,8 @@ rm -f "$HOME/.config/systemd/user/atvvoice.service" \
   "$HOME/.config/systemd/user/vocotype-fcitx5-backend.service" \
   "$HOME/.config/systemd/user/xiaomi-battery-indicator.service" \
   "$HOME/.config/systemd/user/xiaomi-system-microphone.service" \
-  "$HOME/.config/systemd/user/org.freedesktop.IBus.session.GNOME.service.d/vocotype-xiaomi.conf"
+  "$HOME/.config/systemd/user/org.freedesktop.IBus.session.GNOME.service.d/vocotype-xiaomi.conf" \
+  "$HOME/.config/systemd/user/app-org.fcitx.Fcitx5@autostart.service.d/vocotype-xiaomi.conf"
 rm -f "$HOME/.local/bin/atvvoice" \
   "$HOME/.local/bin/vocotype-xiaomi-bridge" \
   "$HOME/.local/bin/xiaomi-battery-indicator" \
@@ -18,6 +19,7 @@ rm -f "$HOME/.local/bin/atvvoice" \
   "$HOME/.local/bin/vocotype-fcitx5-backend"
 
 systemctl --user daemon-reload
-systemctl --user restart org.freedesktop.IBus.session.GNOME.service
+systemctl --user restart org.freedesktop.IBus.session.GNOME.service 2>/dev/null || true
+systemctl --user restart app-org.fcitx.Fcitx5@autostart.service 2>/dev/null || true
 
 echo "已移除程序和服务。保留设备配置、VoCoType 配置及模型缓存。"
