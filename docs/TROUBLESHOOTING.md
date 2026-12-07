@@ -76,6 +76,12 @@ GNOME 42 的扩展缓存及崩溃后的 `disable-user-extensions=true` 曾造成
 
 桥接使用 XTest，已验证 IBus + X11。Wayland、NoMachine 内层远程桌面或未聚焦的本地文本输入框不保证接收 F9。排错时先打开本地普通文本编辑器，不要只在远程窗口测试。
 
+### 浏览器按下语音键时刷新
+
+`xev` 实测小米遥控器在语音键按住期间还会持续发送 F5，而 F5 会刷新浏览器。桥接器通过 evdev 独占该遥控器，并用 uinput 转发其它按键，只丢弃遥控器的 F5；不要全局禁用键盘 F5。
+
+该过滤需要读取遥控器输入设备和写入 `/dev/uinput`。若权限不足，运行 `scripts/install-input-permissions.sh`，通过 pkexec 安装只匹配该遥控器的 udev 规则。无需把用户加入全局 `input` 组。规则只授予当前用户，设备断开或服务退出后过滤自动释放。
+
 ## 卸载
 
 `scripts/uninstall.sh` 只移除本项目的程序和服务，保留 VoCoType、模型、配对和 `devices.env`。若系统虚拟源仍存在，先停止 `xiaomi-system-microphone.service`。

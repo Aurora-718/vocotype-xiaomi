@@ -66,6 +66,8 @@ scripts/install.sh --remote AA:BB:CC:DD:EE:FF --mouse 11:22:33:44:55:66
 
 安装器生成 `~/.config/xiaomi-vocotype/devices.env`，权限为 0600。不要把它加入 Git。
 
+若浏览器按语音键时刷新，先确认遥控器 F5 过滤已启用。权限不足时，征得用户同意后运行 `scripts/install-input-permissions.sh`，使用 pkexec 安装遥控器专用规则；不要全局禁用 F5，也不要把用户加入 input 组作为首选方案。
+
 ## 4. 必做验收
 
 ```bash

@@ -5,6 +5,7 @@ PartOf=graphical-session.target
 
 [Service]
 Type=simple
+EnvironmentFile=-%h/.config/xiaomi-vocotype/devices.env
 ExecStart=%h/.local/bin/vocotype-xiaomi-bridge
 Restart=always
 RestartSec=3
