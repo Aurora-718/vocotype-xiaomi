@@ -10,6 +10,7 @@
 - 空 RX 帧时结束会话，避免断流忙循环；
 - 为旧 PipeWire 会话补充 `NODE_DRIVER` 兼容属性；
 - 增加直接向 PulseAudio 空输出写入低延迟 PCM 的适配；
+- 为 PulseAudio 流设置独立应用身份，避免 `module-stream-restore` 将其恢复到其它输出设备；
 - 增加调试跟踪及相关回归测试。
 
 桥接器另外增加遥控器 evdev/uinput 转发，仅过滤遥控器的 F5，防止浏览器在语音输入时刷新。

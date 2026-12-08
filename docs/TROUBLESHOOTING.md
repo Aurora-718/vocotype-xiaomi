@@ -66,6 +66,23 @@
 
 本项目实际 VoCoType 链路通过 PulseAudio 兼容接口输出，不能只检查 PipeWire 节点。用 `pactl list short sources` 验证。系统共享功能可能影响默认输入设备，VoCoType 的独立 `PULSE_SOURCE` 保持不变。
 
+### 升级后 F9 正常，但识别不到内容
+
+本机曾同时出现两层音频问题：
+
+1. `module-stream-restore` 按通用应用名 `pacat`，把 ATVVoice 的输出恢复到了 HDMI。可用 `pactl list sink-inputs` 检查流实际落在哪个 sink。ATVVoice 现在设置独立的 `application.name=VoCoTypeATVVoice` 和 `module-stream-restore.id=xiaomi-vocotype`，避免普通回放覆盖其路由。
+2. 从 48 kHz 双声道转成 16 kHz 单声道时录音全零，而原生 48 kHz 采集正常。该次 apt 升级包含 Speex 库更新，但只能确认重采样路径异常，不能仅凭时间关系断言是某个包回归。现在空输出和录音链统一为原生 16 kHz 单声道，VoCoType 的 `audio.sample_rate` 也设为 16000，绕过该重采样。
+
+检查原生格式：
+
+```bash
+pactl list short sinks
+pactl list short sources
+pactl list sink-inputs
+```
+
+`xiaomi_vocotype` 应显示为 `s16le 1ch 16000Hz`，ATVVoice 流应落在该 sink。修改后需同时做真实语音上屏，不能只验证进程存在。
+
 ## 顶栏与快捷键
 
 ### 不使用 GNOME 扩展热加载

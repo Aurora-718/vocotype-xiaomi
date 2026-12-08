@@ -141,3 +141,18 @@ ss -xlpn | grep vocotype-fcitx5.sock
 6. Rime 是否可打字单独验证，不作为 native socket 的判断依据。
 
 如果 `vocotype-ibus-engine --deploy-rime` 仍提示 `installation_update`，但 Rime 已可使用，可把它作为单独的版本兼容问题处理，不要因此回滚已经恢复的 native core。
+
+## 9. 后续踩坑：系统升级后 F9 正常但无法识别
+
+另一次 apt 系统升级后，遥控器仍能触发 F9，core 也能应答并打印重采样日志，但没有识别文字。这说明按键和 core 都正常，问题仍在音频内容。
+
+实际检查顺序和结论：
+
+1. 用 `pacat` 录制 `xiaomi_vocotype.monitor`，发现全零；
+2. `pactl list sink-inputs` 发现 ATVVoice 的 `pacat` 被 `module-stream-restore` 按通用应用名恢复到了 HDMI，而不是 `xiaomi_vocotype`；
+3. 给该流设置独立的 `application.name=VoCoTypeATVVoice` 和 `module-stream-restore.id=xiaomi-vocotype`，防止其它回放改变它的路由；
+4. 又发现转成 16 kHz 单声道时全零，而原生 48 kHz 双声道采集正常；当次升级包含 Speex 库，但这只是相关性，不能直接断言具体包有 bug；
+5. 将空输出、ATVVoice PCM 和 VoCoType 配置统一为 16 kHz 单声道，绕过异常重采样；
+6. 无重采样自检恢复非零波形，随后真实遥控器语音上屏恢复正常。
+
+这不是 native core 或 Rime 故障。排查时先录当前输入源，再检查实际 sink，不要重装模型或反复部署 Rime。

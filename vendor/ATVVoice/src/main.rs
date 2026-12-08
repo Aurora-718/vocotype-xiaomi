@@ -429,6 +429,8 @@ async fn main() -> anyhow::Result<()> {
                     .args([
                         "-p",
                         "--raw",
+                        "--property=application.name=VoCoTypeATVVoice",
+                        "--property=module-stream-restore.id=xiaomi-vocotype",
                         "-d",
                         "xiaomi_vocotype",
                         "--rate",
